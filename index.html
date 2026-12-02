@@ -156,7 +156,8 @@ body.clean #lblBar button.cl{opacity:.55}
  <div id="sheetBody" class="sd"></div></div></div>
 <div id="toast" hidden></div>
 <script>window.addEventListener('error',function(e){try{var d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:10px;right:10px;top:70px;z-index:99;background:#fff3f0;color:#7d2c20;border:1px solid #b5493a;border-radius:12px;padding:12px;font:13px/1.4 monospace;white-space:pre-wrap;word-break:break-word';document.body.appendChild(d);}d.textContent+='Ошибка: '+(e.message||e)+' · строка '+(e.lineno||'?')+':'+(e.colno||'?')+'\n';}catch(_){}});</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"><\/script>');</script>
 <script>
 (function(){
 'use strict';
@@ -199,6 +200,9 @@ const PNAME={
  s:{toiletHung:'Инсталляция + подвесной унитаз + кнопка',toiletFloor:'Унитаз напольный',sink600:'Тумба 60 см с раковиной',sink800:'Тумба 80 см с раковиной',sink1000:'Тумба 100 см с раковиной',trap:'Трап (точечный) / лоток (линейный)',glass:'Стеклянная перегородка душа',bath:'Ванна встроенная',bathFree:'Ванна отдельностоящая',bathShower:'Душевой гарнитур над ванной (лейка, держатель или штанга)',bathRain:'Душевая система над ванной с верхним душем',bathScreen:'Стеклянная шторка на ванну',mixer:'Смеситель наружный (на столешнице, борту или стене)',mixHid:'Смеситель встроенный: скрытая часть + накладная панель',mixFloor:'Смеситель напольный для отдельностоящей ванны',towel:'Полотенцесушитель',washer:'Стиральная машина',hygWall:'Гигиенический душ со скрытым смесителем',hygSink:'Гигиенический душ от смесителя раковины',thermo:'Терморегулятор тёплого пола с датчиком',leak:'Защита от протечек: контроллер + 2 крана с электроприводом',leakSensor:'Датчик протечки, шт.'}
 };
 const LS_P='bathcfg.prices.v1', LS_S='bathcfg.state.v1';
+/* ?new в адресе — чистый старт: исходная ванная и цены из ТЗ (для демо после репетиций) */
+const FRESH=/[?&]new\b/.test(location.search);
+if(FRESH){try{localStorage.removeItem(LS_P);localStorage.removeItem(LS_S);}catch(e){}}
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function clone(o){return JSON.parse(JSON.stringify(o));}
