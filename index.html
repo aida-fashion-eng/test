@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Конструктор ванной</title>
 <style>
-:root{--bg:#f3efe7;--panel:#fbf9f5;--ink:#2e2a25;--mut:#8b8275;--line:#e3dccf;--acc:#5f7a61;--acc2:#e9efe6;--red:#b5493a;--amb:#b07a1c;--chip:#ece6da}
+:root{--bg:#f3efe7;--panel:#fbf9f5;--ink:#2e2a25;--mut:#8b8275;--line:#e3dccf;--acc:#3d5a45;--acc2:#e6ece3;--och:#b8832a;--och2:#f6ecd9;--red:#b5493a;--amb:#b07a1c;--chip:#ece6da}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit}
@@ -164,6 +164,12 @@ body.demo #helpBtn{visibility:hidden}
 #welcome li span{font-size:13.5px;color:var(--mut);line-height:1.4}
 #welcome .wb{display:flex;gap:8px;flex-wrap:wrap}
 #welcome .wb .btn{flex:1;font-size:15px}
+
+/* «почему это важно» */
+#why{position:absolute;left:10px;bottom:62px;max-width:min(400px,calc(100% - 20px));background:rgba(255,253,249,.97);border-left:3px solid var(--red);border-radius:12px;padding:10px 13px;box-shadow:0 2px 10px rgba(60,50,30,.16);font-size:13.5px;line-height:1.45;color:var(--ink);pointer-events:none}
+#why.soft{border-left-color:var(--och)}
+#why b{display:block;font:600 14px/1.3 Georgia,"Times New Roman",serif;margin-bottom:3px;color:var(--ink)}
+body.clean #why{display:none}
 </style>
 <style id="sdcss"></style>
 </head>
@@ -183,6 +189,7 @@ body.demo #helpBtn{visibility:hidden}
    <div id="lblBar"></div>
    <div id="layCard" hidden></div>
    <div id="selBar" hidden></div>
+   <div id="why" hidden></div>
   </section>
   <div id="steps" hidden></div>
   <div id="warn"></div>
@@ -452,34 +459,35 @@ function firstSeen(){const p=doorPt(),sc={};
   onItems().forEach(o=>{const t=rayBox(p.x,p.z,dx,dz,bb(o));if(t!=null&&t<bt){bt=t;bi=o;}});
   if(bi)sc[bi.id]=(sc[bi.id]||0)+Math.cos(r*2.2);}
  let best=null;for(const k in sc)if(!best||sc[k]>sc[best])best=k;return best;}
+const WHY={"fit": "Предмет, который не помещается, обнаружится уже на объекте. Тогда придётся менять его на ходу — это лишние траты и недели ожидания.", "toilet": "Когда перед унитазом тесно, колени упираются в стену или дверь, и садиться приходится боком. Тело остаётся в напряжении там, где хочется расслабиться.", "toiletSoft": "Лишние 15 см перед унитазом дают свободу движений: можно наклониться, присесть к ребёнку, не задевая ничего коленями.", "side": "Плечи шире, чем кажется на плане. Если сбоку тесно, человек сидит сжавшись, а пожилому или крупному человеку трудно встать без опоры.", "riser": "Далеко от стояка унитаз ставят на подиум. Появляется ступенька, о которую легко споткнуться ночью, а небольшая ванная становится ниже.", "sink": "У раковины мы наклоняемся: умываемся, чистим зубы. Если сзади тесно, спина и локти задевают стену, и утро начинается с ощущения зажатости.", "wet": "Из душа выходят мокрыми, на скользкий пол. Свободное место впереди позволяет спокойно взять полотенце и вытереться, не балансируя.", "mix": "Смеситель из стены нужно на что-то закрепить. Если прибор не у стены, мастер не сможет его установить, и решение придётся менять уже на объекте.", "overlap": "На плане пересечение легко не заметить, а на объекте два предмета просто не встанут. Лучше развести их сейчас, пока это одно движение мышкой.", "onRiser": "Стояк — общая труба дома, к ней нужен доступ при аварии. Если закрыть его прибором, в трудный момент до него не добраться.", "doorHit": "Дверь, которая каждый день упирается в мебель, постоянно напоминает о тесноте. Со временем в такую комнату заходят боком и стараются не задерживаться.", "doorBlock": "Вход задаёт ощущение от всей комнаты: если путь перекрыт, ванная кажется тесной ещё до того, как вы вошли. А когда человеку нехорошо, свободный выход — это безопасность.", "socket": "Вода и электричество рядом — риск удара током. Розетка в стороне от воды позволяет пользоваться феном спокойно, не думая о мокрых руках.", "drain": "Чтобы вода уходила сама, трубе нужен уклон. Если стяжки не хватает, пол поднимают — появляется порог, и потолок становится ближе.", "thermo": "Регулятор у двери можно включить заранее, ещё до душа, и зайти в ванную уже на тёплый пол.", "first": "Первое, что мы видим, входя, задаёт настроение всей комнаты. Раковина с зеркалом или душ говорят о заботе о себе, а унитаз в фокусе превращает ванную в служебное помещение."};
 function runChecks(E){
- const D=dmm(),out=[],zone={},P_=(lv,id,text)=>out.push({lv,id,text});
+ const D=dmm(),out=[],zone={},P_=(lv,id,text,w)=>out.push({lv,id,text,why:WHY[w]||w||''});
  const its=onItems();
  its.forEach(i=>{const b=bb(i);
-  if(b.x1-b.x0>D.Wf+1||b.z1-b.z0>D.Lf+1)P_('err',i.id,TN[i.type]+' не помещается в комнату');
+  if(b.x1-b.x0>D.Wf+1||b.z1-b.z0>D.Lf+1)P_('err',i.id,TN[i.type]+' не помещается в комнату','fit');
   if(i.type==='toilet'){const f=fc(i,180),sd=sideClear(i);zone[i.id]={f,need:600,sd};
-   if(f.clear<600)P_('err',i.id,'Перед унитазом '+f.clear+' мм, нужно не меньше 600');
-   else if(f.clear<750)P_('soft',i.id,'Перед унитазом '+f.clear+' мм — норма соблюдена, для комфорта лучше 750');
-   const m=Math.min(sd.left,sd.right);if(m<399.5)P_('err',i.id,'От оси унитаза до стены или предмета сбоку '+m+' мм, нужно не меньше 400');
+   if(f.clear<600)P_('err',i.id,'Перед унитазом '+f.clear+' мм, нужно не меньше 600','toilet');
+   else if(f.clear<750)P_('soft',i.id,'Перед унитазом '+f.clear+' мм — норма соблюдена, для комфорта лучше 750','toiletSoft');
+   const m=Math.min(sd.left,sd.right);if(m<399.5)P_('err',i.id,'От оси унитаза до стены или предмета сбоку '+m+' мм, нужно не меньше 400','side');
    const o=l2w(i,0,-sizeOf(i).d/2),dr=Math.round(Math.hypot(o[0]-S.riser.x,o[1]-S.riser.z));
-   if(dr>1000)P_('err',i.id,'Унитаз в '+fmt(dr)+' мм от стояка (нужно не больше 1000) — потребуется подъём пола');}
-  else if(i.type==='sink'){const f=fc(i,Math.min(i.w/2,300));zone[i.id]={f,need:700};if(f.clear<700)P_('err',i.id,'Перед раковиной '+f.clear+' мм, нужно не меньше 700');}
+   if(dr>1000)P_('err',i.id,'Унитаз в '+fmt(dr)+' мм от стояка (нужно не больше 1000) — потребуется подъём пола','riser');}
+  else if(i.type==='sink'){const f=fc(i,Math.min(i.w/2,300));zone[i.id]={f,need:700};if(f.clear<700)P_('err',i.id,'Перед раковиной '+f.clear+' мм, нужно не меньше 700','sink');}
   else if(i.type==='shower'||i.type==='bath'){const f=fc(i,Math.min(sizeOf(i).w/2,300));zone[i.id]={f,need:700};
-   if(f.clear<700)P_('err',i.id,(i.type==='shower'?'Перед душем ':'Перед ванной ')+f.clear+' мм, нужно не меньше 700');}
-  if(wallMix(i)&&!mixWallOk(i))P_('err',i.id,bathEnd(i)?'Смеситель на торце, а торец ванны не у стены — поставьте ванну торцом к стене':i.type==='shower'?'Смеситель душа некуда закрепить — душ должен стоять задней стороной к стене':'Смеситель из стены, а '+(i.type==='sink'?'раковина':'ванна')+' не у стены — придвиньте к стене или выберите другой смеситель');
+   if(f.clear<700)P_('err',i.id,(i.type==='shower'?'Перед душем ':'Перед ванной ')+f.clear+' мм, нужно не меньше 700','wet');}
+  if(wallMix(i)&&!mixWallOk(i))P_('err',i.id,bathEnd(i)?'Смеситель на торце, а торец ванны не у стены — поставьте ванну торцом к стене':i.type==='shower'?'Смеситель душа некуда закрепить — душ должен стоять задней стороной к стене':'Смеситель из стены, а '+(i.type==='sink'?'раковина':'ванна')+' не у стены — придвиньте к стене или выберите другой смеситель','mix');
  });
  const solid=its.filter(i=>i.type!=='towel');
  for(let a=0;a<solid.length;a++)for(let c=a+1;c<solid.length;c++){const A=bb(solid[a]),B=bb(solid[c]);
-  if(overlap(A,B,2)){P_('err',solid[a].id,'Пересекаются: '+TN[solid[a].type].toLowerCase()+' и '+TN[solid[c].type].toLowerCase());zone['ov_'+solid[c].id]=1;}}
+  if(overlap(A,B,2)){P_('err',solid[a].id,'Пересекаются: '+TN[solid[a].type].toLowerCase()+' и '+TN[solid[c].type].toLowerCase(),'overlap');zone['ov_'+solid[c].id]=1;}}
  const rb={x0:S.riser.x-55,x1:S.riser.x+55,z0:S.riser.z-55,z1:S.riser.z+55};
- solid.forEach(i=>{if(i.type==='toilet'&&i.kind==='hung')return;if(overlap(bb(i),rb,2))P_('err',i.id,TN[i.type]+' стоит на стояке');});
+ solid.forEach(i=>{if(i.type==='toilet'&&i.kind==='hung')return;if(overlap(bb(i),rb,2))P_('err',i.id,TN[i.type]+' стоит на стояке','onRiser');});
  const inw=S.door.swing==='in',dz=doorZone(inw?S.door.w:300);
- solid.forEach(i=>{if(overlap(bb(i),dz,2))P_('err',i.id,inw?'Дверь при открывании задевает: '+TN[i.type].toLowerCase():'Проход в дверь перекрыт: '+TN[i.type].toLowerCase());});
+ solid.forEach(i=>{if(overlap(bb(i),dz,2))P_('err',i.id,inw?'Дверь при открывании задевает: '+TN[i.type].toLowerCase():'Проход в дверь перекрыт: '+TN[i.type].toLowerCase(),inw?'doorHit':'doorBlock');});
  const wet=its.filter(i=>i.type==='shower'||i.type==='bath');
- E.sockets.forEach(s=>{wet.forEach(w=>{const d=Math.round(ptRect(s.x,s.z,bb(w)));if(d<600&&s.id!==w.id)P_('err',s.id,'Розетка ('+TN[it(s.id).type].toLowerCase()+') в '+d+' мм от '+(w.type==='shower'?'душа':'ванны')+', нужно не ближе 600');});});
- E.runs.forEach(r=>{if(r.id==='shower'&&r.drop>60)P_('soft','shower','Канализация душа: до стояка '+fmt(r.L)+' мм, перепад '+r.drop+' мм — больше стяжки 40–60 мм, потребуется подъём пола');});
- if(S.opt.heat==='el'&&S.opt.thermo==='in')P_('soft',null,'Терморегулятор тёплого пола внутри ванной — только IP44 и не ближе 600 мм от душа/ванны; надёжнее снаружи у двери');
- if(firstSeen()==='toilet')P_('soft','toilet','От двери первым виден унитаз — лучше раковина или душ');
+ E.sockets.forEach(s=>{wet.forEach(w=>{const d=Math.round(ptRect(s.x,s.z,bb(w)));if(d<600&&s.id!==w.id)P_('err',s.id,'Розетка ('+TN[it(s.id).type].toLowerCase()+') в '+d+' мм от '+(w.type==='shower'?'душа':'ванны')+', нужно не ближе 600','socket');});});
+ E.runs.forEach(r=>{if(r.id==='shower'&&r.drop>60)P_('soft','shower','Канализация душа: до стояка '+fmt(r.L)+' мм, перепад '+r.drop+' мм — больше стяжки 40–60 мм, потребуется подъём пола','drain');});
+ if(S.opt.heat==='el'&&S.opt.thermo==='in')P_('soft',null,'Терморегулятор тёплого пола внутри ванной — только IP44 и не ближе 600 мм от душа/ванны; надёжнее снаружи у двери','thermo');
+ if(firstSeen()==='toilet')P_('soft','toilet','От двери первым виден унитаз — лучше раковина или душ','first');
  out.sort((a,b)=>(a.lv==='err'?0:1)-(b.lv==='err'?0:1));
  return {list:out,zone};
 }
@@ -580,10 +588,10 @@ const M={
  hit:new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),
  glow:new T.MeshBasicMaterial({color:0xffc27a,toneMapped:false}),glowW:new T.MeshBasicMaterial({color:0xffe2b8,toneMapped:false})
 };
-const LM={sel:new T.LineBasicMaterial({color:0x5f7a61}),bad:new T.LineBasicMaterial({color:0xb5493a}),
+const LM={sel:new T.LineBasicMaterial({color:0x3d5a45}),bad:new T.LineBasicMaterial({color:0xb5493a}),
  sew:new T.LineBasicMaterial({color:0x7d7468}),dim:new T.LineBasicMaterial({color:0x2e2a25})};
 const EDGE=new T.LineBasicMaterial({color:0x2e2a25,transparent:true,opacity:.22});
-const ZM={ok:new T.MeshBasicMaterial({color:0x5f7a61,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}),bad:new T.MeshBasicMaterial({color:0xb5493a,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide})};
+const ZM={ok:new T.MeshBasicMaterial({color:0x3d5a45,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}),bad:new T.MeshBasicMaterial({color:0xb5493a,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide})};
 
 /* ---------- процедурные текстуры плитки ---------- */
 function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -1068,6 +1076,9 @@ TAB.vol=function(){const A=D_.areas,E=D_.eng,D=dmm(),r=(a,b)=>'<tr><td>'+a+'</td
  +'</table><p class="hint">Площадь стен — за вычетом дверного проёма '+S.door.w+' × '+DOOR_H+' мм. Штуки — с запасом 10%, без учёта подрезки.</p>';};
 
 function curDelta(){if(preview&&baseTotal!=null){const d=D_.sm.total-baseTotal;if(Math.abs(d)>.5)return {d,desc:preview};}return lastDelta;}
+function whyRender(c){const el=$('#why'),q=c.find(x=>x.why&&x.id&&x.id===S.sel)||c.find(x=>x.why&&x.lv==='err')||c.find(x=>x.why);
+ if(!q||S.clean){el.hidden=true;return;}el.hidden=false;el.className=q.lv==='err'?'':'soft';
+ el.innerHTML='<b>Почему это важно</b><span>'+q.why+'</span>';}
 function renderChrome(){
  document.body.classList.toggle('build',S.mode==='build');
  $('#modeSeg').innerHTML=[['client','👤 Клиент'],['build','🔧 Строители']].map(m=>'<button data-act="set" data-key="mode" data-val="'+m[0]+'" class="'+(S.mode===m[0]?'on':'')+'">'+m[1]+'</button>').join('');
@@ -1077,8 +1088,8 @@ function renderChrome(){
  $('#lblBar').innerHTML=lo.map(o=>'<button data-act="lbl" data-key="'+o[0]+'" class="'+(S.lbl[o[0]]?'on':'')+'" aria-pressed="'+!!S.lbl[o[0]]+'">'+o[1]+'</button>').join('')+'<button data-act="clean" class="cl" aria-pressed="'+!!S.clean+'">'+(S.clean?'✕ Кадр':'◻ Кадр')+'</button>';
  const chip=$('#chip'),cl=S.mode==='client';chip.hidden=!cl||!S.lbl.price;$('#sheetBtn').hidden=cl;
  if(cl){const m=D_.sm,dl=curDelta();chip.innerHTML='<div class="tl">Итого</div><div class="tv">'+fmt(m.total)+' ₸</div>'+(dl?'<div class="td '+(dl.d>0?'up':'dn')+'">'+(dl.d>0?'+':'−')+fmt(Math.abs(dl.d))+' ₸ — '+dl.desc+'</div>':'')+(m.und.length?'<div class="tu">без '+m.und.length+' поз. «не задано»</div>':'');}
- const w=$('#warn'),c=D_.checks;if(!c.length){w.className='ok';w.innerHTML='✓ Нарушений норм нет';}else{w.className='';w.innerHTML=c.map(q=>'<button class="w '+q.lv+'" data-act="sel" data-id="'+(q.id||'')+'">'+(q.lv==='err'?'● ':'○ ')+q.text+'</button>').join('');}
- const sb=$('#selBar');if(S.sel){sb.hidden=false;const nm=S.sel==='riser'?'Стояк':TN[it(S.sel).type];sb.innerHTML='<span>'+nm+'</span>'+(S.sel!=='riser'&&S.sel!=='towel'?'<button class="btn sm" data-act="rot" data-id="'+S.sel+'">⟳ Повернуть 90°</button>':'')+'<button class="btn sm" data-act="desel" aria-label="снять выделение">✕</button>';}else sb.hidden=true;
+ const w=$('#warn'),c=D_.checks;if(!c.length){w.className='ok';w.innerHTML='✓ Нарушений норм нет';}else{w.className='';w.innerHTML=c.map(q=>'<button class="w '+q.lv+'" data-act="sel" data-id="'+(q.id||'')+'"'+(q.why?' title="Почему это важно: '+q.why.replace(/"/g,'&quot;')+'"':'')+'>'+(q.lv==='err'?'● ':'○ ')+q.text+'</button>').join('');}
+ whyRender(c);const sb=$('#selBar');if(S.sel){sb.hidden=false;const nm=S.sel==='riser'?'Стояк':TN[it(S.sel).type];sb.innerHTML='<span>'+nm+'</span>'+(S.sel!=='riser'&&S.sel!=='towel'?'<button class="btn sm" data-act="rot" data-id="'+S.sel+'">⟳ Повернуть 90°</button>':'')+'<button class="btn sm" data-act="desel" aria-label="снять выделение">✕</button>';}else sb.hidden=true;
  const lc=$('#layCard');if(S.mode==='build'&&S.hl){const L=layerInfo(S.hl);lc.hidden=false;lc.innerHTML='<button class="x" data-act="hl" data-id="" aria-label="закрыть">×</button><b>'+L[0]+'</b>Толщина: '+L[1]+'<br>Материал: '+L[2]+'<br>Объём: '+L[3];}else lc.hidden=true;
  const st=$('#steps');if(S.mode==='build'){st.hidden=false;const keep=st.querySelector('.sr'),scr=keep?keep.scrollLeft:0;
   st.innerHTML='<div class="sr"><button data-act="set" data-key="step" data-val="0" class="'+(S.step===0?'on':'')+'">Всё</button>'+STEPS.map((s,k)=>'<button data-act="set" data-key="step" data-val="'+(k+1)+'" class="'+(S.step===k+1?'on':'')+'">'+(k+1)+'. '+s[0]+'</button>').join('')+'</div>'
@@ -1180,7 +1191,7 @@ if(window.claude&&typeof window.claude.use==='function'){$('#sheetPrint').hidden
 const DEMO=[
  {t:'Ванная 1,7 × 2,2 м',txt:'Типовая ванная в новостройке. Клиент сам задаёт размеры, дверь и стояк — и сразу видит комнату в 3D.',dur:14000,cam:{az:.72,pol:1},
   set:s=>{s.mode='client';s.view='3d';s.tab.client='room';}},
- {t:'Клиент двигает раковину',txt:'Поставим раковину у входа — кажется, так удобнее. Нейро-аудит сразу проверяет нормы и подсвечивает ошибку: проход в дверь перекрыт.',dur:16000,cam:{az:.35,pol:.95},cls:'demo-warn',
+ {t:'Клиент двигает раковину',txt:'Поставим раковину у входа — кажется, так удобнее. Нейро-аудит сразу видит, что проход перекрыт, и объясняет, почему это важно: как теснота у входа меняет ощущение от всей комнаты.',dur:16000,cam:{az:.35,pol:.95},cls:'demo-warn',
   set:s=>{const k=s.items.find(i=>i.id==='sink');k.x=800;s.sel='sink';s.tab.client='items';}},
  {t:'Исправили — нарушений нет',txt:'Возвращаем раковину. Система следит за отступами перед унитазом и раковиной, расстоянием до стояка, розетками у воды и открыванием двери.',dur:14000,cam:{az:.72,pol:1},cls:'demo-ok',
   set:s=>{s.items.find(i=>i.id==='sink').x=1240;s.sel=null;}},
