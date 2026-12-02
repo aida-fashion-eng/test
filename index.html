@@ -146,14 +146,32 @@ body.demo #demoBtn,body.demo #viewSeg,body.demo #lblBar{visibility:hidden}
 body.demo-warn #warn .w.err,body.demo-warn #warn .w:not(.soft){animation:dpulse 1.1s ease-in-out 4}
 @keyframes dok{0%{background:var(--acc2)}100%{background:var(--panel)}}
 body.demo-ok #warn.ok{animation:dok 2.4s ease-out;font-size:16px}
+
+/* первый экран */
+#helpBtn{width:38px;min-height:38px;padding:0;border-radius:50%;font-weight:700;color:var(--mut)}
+body.demo #helpBtn{visibility:hidden}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .lg,.wl .lg{flex:none;width:34px;height:34px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font:600 19px/1 Georgia,"Times New Roman",serif}
+#welcome{position:fixed;inset:0;z-index:80;background:rgba(46,42,37,.5);display:grid;place-items:center;padding:16px}
+#welcome[hidden]{display:none}
+#welcome .wc{background:var(--panel);border-radius:20px;max-width:560px;width:100%;padding:24px 26px 22px;box-shadow:0 12px 40px rgba(30,24,16,.3);max-height:calc(100vh - 32px);overflow:auto}
+#welcome .wl{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--mut)}
+#welcome h2{font:600 25px/1.2 Georgia,"Times New Roman",serif;margin:14px 0 6px}
+#welcome .ws{margin:0 0 14px;color:var(--mut);font-size:15px;line-height:1.45}
+#welcome ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+#welcome li{display:grid;gap:2px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+#welcome li b{font-size:15px}
+#welcome li span{font-size:13.5px;color:var(--mut);line-height:1.4}
+#welcome .wb{display:flex;gap:8px;flex-wrap:wrap}
+#welcome .wb .btn{flex:1;font-size:15px}
 </style>
 <style id="sdcss"></style>
 </head>
 <body>
 <div id="app">
  <header>
-  <div class="brand"><b>Конструктор ванной</b><span>AIDA LAB · Нейро-Аудит</span></div>
-  <div class="hr"><button id="demoBtn" class="btn sm pri" data-act="demo" title="Сценарий для презентации: листать → и ←, выйти Esc">▶ Демо</button><div class="seg" id="modeSeg"></div></div>
+  <div class="brand"><span class="lg" aria-hidden="true">A</span><div><b>Конструктор ванной</b><span>AIDA LAB · Нейро-Аудит</span></div></div>
+  <div class="hr"><button id="helpBtn" class="btn" data-act="help" aria-label="Что это и как пользоваться" title="Что это и как пользоваться">?</button><button id="demoBtn" class="btn sm pri" data-act="demo" title="Сценарий для презентации: листать → и ←, выйти Esc">▶ Демо</button><div class="seg" id="modeSeg"></div></div>
  </header>
  <main>
   <section id="stage">
@@ -176,6 +194,18 @@ body.demo-ok #warn.ok{animation:dok 2.4s ease-out;font-size:16px}
  <button class="btn sm" data-act="sheetPrint" id="sheetPrint">Печать</button>
  <button class="btn sm pri" data-act="sheetClose">Закрыть</button></div>
  <div id="sheetBody" class="sd"></div></div></div>
+<div id="welcome" hidden><div class="wc" role="dialog" aria-modal="true" aria-labelledby="wT">
+ <div class="wl"><span class="lg" aria-hidden="true">A</span><span>AIDA LAB · Нейро-Аудит</span></div>
+ <h2 id="wT">Соберите ванную до ремонта — и без ошибок</h2>
+ <p class="ws">Конструктор для клиентов, дизайнеров и бригад: планировка, стиль и смета в одном месте.</p>
+ <ul>
+  <li><b>Расставьте сантехнику в 3D</b><span>Перетаскивайте предметы мышкой, колесо — масштаб, «⟳» — поворот.</span></li>
+  <li><b>Нейро-аудит проверит нормы</b><span>Отступы, стояк, розетки у воды, открывание двери — ошибки видны сразу.</span></li>
+  <li><b>Стиль и смета в тенге</b><span>Три готовых настроения от дизайнера, цена пересчитывается на лету.</span></li>
+  <li><b>Лист для бригады</b><span>Слои, этапы работ и привязки — строителям в один клик.</span></li>
+ </ul>
+ <div class="wb"><button class="btn pri" data-act="wDemo">▶ Смотреть демо</button><button class="btn" data-act="wClose">Собрать свою ванную</button></div>
+</div></div>
 <div id="demoBar" hidden></div>
 <div id="toast" hidden></div>
 <script>window.addEventListener('error',function(e){try{var d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:10px;right:10px;top:70px;z-index:99;background:#fff3f0;color:#7d2c20;border:1px solid #b5493a;border-radius:12px;padding:12px;font:13px/1.4 monospace;white-space:pre-wrap;word-break:break-word';document.body.appendChild(d);}d.textContent+='Ошибка: '+(e.message||e)+' · строка '+(e.lineno||'?')+':'+(e.colno||'?')+'\n';}catch(_){}});</script>
@@ -1171,7 +1201,7 @@ let demo=null;
 function demoBase(){return defState();}
 function demoState(k){const s=demoBase();for(let j=0;j<=k;j++)DEMO[j].set(s);return s;}
 function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;}
-function demoStart(){if(demo)return;demo={k:-1,saved:clone(S),orb:Object.assign({},orb),auto:false,tok:0,timer:null,at:null,drift:true,t0:0};
+function demoStart(){if(demo)return;$('#welcome').hidden=true;demo={k:-1,saved:clone(S),orb:Object.assign({},orb),auto:false,tok:0,timer:null,at:null,drift:true,t0:0};
  baseTotal=null;lastDelta=null;preview=null;
  document.body.classList.add('demo');$('#sheet').hidden=true;demoGo(0);}
 function demoStop(){if(!demo)return;const d=demo;demo=null;d.tok++;clearTimeout(d.timer);clearTimeout(d.at);
@@ -1222,11 +1252,22 @@ document.addEventListener('keydown',e=>{if(!demo||e.target.matches('input,textar
 canvas.addEventListener('pointerdown',()=>{if(demo)demo.drift=false;});
 window.addEventListener('resize',demoPlace);
 
+
+/* ================= первый экран: что это и для кого ================= */
+const LS_W='bathcfg.welcome.v1';
+function welcomeShow(){$('#welcome').hidden=false;const b=$('#welcome .wc .pri');if(b)b.focus();}
+function welcomeHide(){$('#welcome').hidden=true;lsSet(LS_W,1);}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');
+ if(!el){if(e.target.id==='welcome')welcomeHide();return;}const a=el.dataset.act;
+ if(a==='help')welcomeShow();else if(a==='wClose')welcomeHide();else if(a==='wDemo'){welcomeHide();demoStart();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#welcome').hidden)welcomeHide();});
+
 /* ================= старт ================= */
 S.items.forEach(clampItem);clampDoor();snapRiser(S.riser.x,S.riser.z);
 if(window.ResizeObserver)new ResizeObserver(fit).observe(stageEl);window.addEventListener('resize',fit);
 update({});fit();frame();
 if(/[?&]demo\b/.test(location.search))demoStart();
+else if(FRESH||!lsGet(LS_W))welcomeShow();
 window.__bath={get S(){return S;},get D(){return D_;},setKey,setVal,update,orb,render:()=>{dirty=true;}};
 })();
 </script>
