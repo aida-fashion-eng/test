@@ -175,6 +175,19 @@ body.clean #why{display:none}
 .card.acc.on{border-color:var(--acc);background:var(--acc2)}
 .card.acc .note,#why i{display:block;font-size:12.5px;color:var(--och);line-height:1.4;margin-top:8px;font-style:normal;color:var(--ochi)}
 #why i{margin-top:5px}
+
+/* «Создать образ» */
+#imgBtn{border-radius:999px;min-height:38px;padding:6px 14px;background:var(--och2);border-color:#e7d6b4;color:var(--ochi);font-weight:600}
+body.demo #imgBtn{visibility:hidden}
+#imgDlg{position:fixed;inset:0;z-index:65;background:rgba(46,42,37,.45);display:grid;place-items:center;padding:16px}
+#imgDlg[hidden]{display:none}
+#imgDlg .ic{background:var(--panel);border-radius:18px;max-width:640px;width:100%;padding:20px 22px;box-shadow:0 12px 40px rgba(30,24,16,.3);max-height:calc(100vh - 32px);overflow:auto}
+#imgDlg .ih{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#imgDlg h2{font:600 22px/1.2 Georgia,"Times New Roman",serif;margin:0}
+#imgDlg .is{margin:8px 0 10px;color:var(--mut);font-size:14px;line-height:1.45}
+#imgDlg textarea{width:100%;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);resize:vertical}
+#imgDlg .ist{margin:10px 0 14px;padding-left:20px;font-size:13.5px;color:var(--ink);line-height:1.5}
+#imgDlg .ib{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 <style id="sdcss"></style>
 </head>
@@ -182,7 +195,7 @@ body.clean #why{display:none}
 <div id="app">
  <header>
   <div class="brand"><span class="lg" aria-hidden="true">A</span><div><b>Конструктор ванной</b><span>AIDA LAB · Нейро-Аудит</span></div></div>
-  <div class="hr"><button id="helpBtn" class="btn" data-act="help" aria-label="Что это и как пользоваться" title="Что это и как пользоваться">?</button><button id="demoBtn" class="btn sm pri" data-act="demo" title="Сценарий для презентации: листать → и ←, выйти Esc">▶ Демо</button><div class="seg" id="modeSeg"></div></div>
+  <div class="hr"><button id="helpBtn" class="btn" data-act="help" aria-label="Что это и как пользоваться" title="Что это и как пользоваться">?</button><button id="imgBtn" class="btn sm" data-act="img" title="Промпт для ChatGPT или Nano Banana по текущей сцене">✦ Создать образ</button><button id="demoBtn" class="btn sm pri" data-act="demo" title="Сценарий для презентации: листать → и ←, выйти Esc">▶ Демо</button><div class="seg" id="modeSeg"></div></div>
  </header>
  <main>
   <section id="stage">
@@ -217,6 +230,13 @@ body.clean #why{display:none}
   <li><b>Лист для бригады</b><span>Слои, этапы работ и привязки — строителям в один клик.</span></li>
  </ul>
  <div class="wb"><button class="btn pri" data-act="wDemo">▶ Смотреть демо</button><button class="btn" data-act="wClose">Собрать свою ванную</button></div>
+</div></div>
+<div id="imgDlg" hidden><div class="ic" role="dialog" aria-modal="true" aria-labelledby="imgT">
+ <div class="ih"><h2 id="imgT">Образ для нейросети</h2><div class="seg sm"><button data-act="imgLang" data-lang="ru">RU</button><button data-act="imgLang" data-lang="en">EN</button></div></div>
+ <p class="is">Промпт собран по вашей сцене: стиль, материалы, свет и сантехника. Вставьте его в ChatGPT или Nano Banana вместе с картинкой сцены — так нейросеть сохранит планировку.</p>
+ <textarea id="imgTxt" rows="11" spellcheck="false" aria-label="Промпт"></textarea>
+ <ol class="ist"><li>Скопируйте промпт.</li><li>Сохраните кадр без подписей или сделайте скриншот экрана.</li><li>Откройте ChatGPT или Nano Banana, приложите картинку и вставьте промпт.</li></ol>
+ <div class="ib"><button class="btn pri" data-act="imgCopy">Скопировать промпт</button><button class="btn" data-act="imgShot">Сохранить кадр PNG</button><button class="btn" data-act="imgClose">Закрыть</button></div>
 </div></div>
 <div id="demoBar" hidden></div>
 <div id="toast" hidden></div>
@@ -1228,6 +1248,65 @@ function sheetDoc(){return '<!DOCTYPE html><html lang="ru"><head><meta charset="
 let dl=null;
 if(window.claude&&typeof window.claude.use==='function'){$('#sheetPrint').hidden=true;try{window.claude.use('downloads').then(n=>{if(n){dl=n;$('#sheetSave').hidden=false;}}).catch(()=>{});}catch(_){}}
 
+
+/* ================= «Создать образ»: промпт для ChatGPT / Nano Banana ================= */
+const EN={tile:{woodTile:'wood-look porcelain planks',travertine:'warm travertine',microcement:'soft grey-beige microcement',plainW:'matte warm-white tiles',marbleW:'white marble with grey veining',marbleN:'black marble with light veining',graphite:'graphite stone-look porcelain',terrazzo:'terrazzo with terracotta, green and ochre chips',terracotta:'terracotta tiles',checker:'cream and black checkerboard tiles',sage:'sage-green zellige',emerald:'emerald-green zellige',smoke:'graphite zellige'},
+ metal:{chrome:'polished chrome',nickel:'brushed satin nickel',brass:'brushed brass',black:'matte black'},
+ van:{oakL:'light oak',walnut:'walnut',ochre:'ochre lacquer',white:'warm white',graphite:'graphite'},
+ mirr:{rect:'rectangular',round:'round',arch:'arched'},
+ light:{warm:'soft warm daylight',evening:'dim evening lighting with warm accent glow',neutral:'bright neutral daylight'},
+ mood:{spa:'Relax & spa: warm stone, wood and sage, calm and restorative',dark:'Intimate: dark marble and graphite, brass, evening light, moody and characterful',art:'Artistic: terrazzo, emerald zellige, ochre and black metal, bold and individual'}};
+const RU={tile:{woodTile:'плитка под дерево',travertine:'травертин',microcement:'микроцемент',plainW:'белая матовая плитка',marbleW:'белый мрамор',marbleN:'чёрный мрамор',graphite:'графитовый керамогранит',terrazzo:'терраццо',terracotta:'терракотовая плитка',checker:'плитка в шахматном порядке',sage:'зеллиж цвета шалфея',emerald:'изумрудный зеллиж',smoke:'графитовый зеллиж'},
+ van:{oakL:'из светлого дуба',walnut:'из ореха',ochre:'цвета охры',white:'тёплого белого цвета',graphite:'графитового цвета'},mirr:{rect:'прямоугольное зеркало',round:'круглое зеркало',arch:'зеркало-арка'}};
+let imgLang='ru';
+function imgPrompt(lang){const f=S.fin,D=dm(),ru=lang!=='en',mood=MOODS[S.mood],t=it('toilet'),sk=it('sink'),sh=it('shower'),ba=it('bath'),wa=it('washer'),tw=it('towel');
+ const m=x=>ru?String(x).replace('.',','):String(x),dims=m(Math.round(S.W/100)/10)+' × '+m(Math.round(S.L/100)/10)+(ru?' м, потолок ':' m, ceiling ')+m(Math.round(S.H/100)/10)+(ru?' м':' m');
+ const tn=k=>ru?RU.tile[k]:EN.tile[k],fmtT=f.tile.replace('x','×');
+ const L=[];
+ if(ru){
+  L.push('Фотореалистичный интерьер ванной комнаты. Сохрани планировку, расположение сантехники и ракурс с приложенного скриншота.');
+  L.push('Размер: '+dims+'.');
+  L.push('Настроение: «'+mood.n+'». '+mood.d);
+  L.push('Материалы: пол — '+tn(f.floor)+'; стены — '+tn(f.wall)+', формат плитки '+fmtT+' мм'+(f.accent!=='none'?'; в мокрой зоне акцентная стена — '+tn(f.accent):'')+'.');
+  L.push('Мебель и металл: '+(sk.open?'раковина без тумбы, консольная':'подвесная тумба '+RU.van[f.vanity]+' шириной '+sk.w+' мм с раковиной')+', смеситель '+MIXN.sink[sk.mix]+'; смесители и фурнитура — '+METAL[f.metal].n.toLowerCase()+'; '+RU.mirr[f.mirror]+'.');
+  const fx=[];if(t.on)fx.push(t.kind==='hung'?'подвесной унитаз с инсталляцией':'напольный унитаз');
+  if(sh.on)fx.push('душ без поддона '+sh.w+' × '+sh.d+' мм, '+(sh.trap==='line'?'линейный трап':'точечный трап')+', стеклянная перегородка, '+(sh.mix==='hid'?'встроенный смеситель и верхний тропический душ':'наружная душевая стойка'));
+  if(ba.on)fx.push((ba.style==='free'?'отдельностоящая ванна ':'встроенная ванна ')+ba.len+' мм');
+  if(wa.on)fx.push('стиральная машина');if(tw.on)fx.push(tw.kind==='water'?'водяной полотенцесушитель':'электрический полотенцесушитель');
+  L.push('Сантехника: '+fx.join('; ')+'.');
+  if(S.acc){const a=[];if(t.on)a.push('откидные поручни по обе стороны унитаза');if(sk.open)a.push('раковина без тумбы со свободным местом для коленей');if(sh.on)a.push('душ вровень с полом с поручнем и откидным сиденьем');if(D_.zone.turn&&D_.zone.turn.ok)a.push('свободное место для разворота коляски');
+   L.push('Доступная ванная: '+a.join(', ')+'. Всё выглядит красиво и по-домашнему, без больничной эстетики.');}
+  L.push('Свет: '+LIGHT[f.light].n.toLowerCase()+'.'+(S.decor?' Декор: мягкие полотенца, коврик, растение в горшке, пара флаконов.':''));
+  L.push('Съёмка: архитектурная интерьерная фотография, широкоугольный объектив 24 мм, естественные тени, реалистичные текстуры и швы плитки, без людей и без текста, формат 4:3.');
+ }else{
+  L.push('Photorealistic bathroom interior. Keep the layout, fixture positions and camera angle from the attached screenshot.');
+  L.push('Size: '+dims+'.');
+  L.push('Mood: '+EN.mood[S.mood]+'.');
+  L.push('Materials: floor — '+tn(f.floor)+'; walls — '+tn(f.wall)+', '+fmtT+' mm tile format'+(f.accent!=='none'?'; accent wall in the wet zone — '+tn(f.accent):'')+'.');
+  L.push('Furniture and metal: '+(sk.open?'wall-hung basin with open space underneath':'wall-hung '+EN.van[f.vanity]+' vanity, '+sk.w+' mm wide, with basin')+', '+(sk.mix==='wall'?'wall-mounted':'deck-mounted')+' faucet; taps and fittings in '+EN.metal[f.metal]+'; '+EN.mirr[f.mirror]+' mirror.');
+  const fx=[];if(t.on)fx.push(t.kind==='hung'?'wall-hung toilet with concealed cistern':'floor-standing toilet');
+  if(sh.on)fx.push('walk-in shower '+sh.w+' × '+sh.d+' mm, '+(sh.trap==='line'?'linear drain':'point drain')+', glass screen, '+(sh.mix==='hid'?'concealed mixer with rain shower head':'exposed shower column'));
+  if(ba.on)fx.push((ba.style==='free'?'freestanding bathtub ':'built-in bathtub ')+ba.len+' mm');
+  if(wa.on)fx.push('washing machine');if(tw.on)fx.push('heated towel rail');
+  L.push('Fixtures: '+fx.join('; ')+'.');
+  if(S.acc){const a=[];if(t.on)a.push('fold-down grab bars on both sides of the toilet');if(sk.open)a.push('basin with knee space underneath');if(sh.on)a.push('level-access shower with grab bar and fold-down seat');if(D_.zone.turn&&D_.zone.turn.ok)a.push('clear turning space for a wheelchair');
+   L.push('Accessible bathroom: '+a.join(', ')+'. Warm and homely, not clinical.');}
+  L.push('Lighting: '+EN.light[f.light]+'.'+(S.decor?' Styling: soft towels, a bath mat, a potted plant, a few bottles.':''));
+  L.push('Shot: architectural interior photography, 24 mm wide-angle lens, natural shadows, realistic textures and tile joints, no people, no text, 4:3.');
+ }
+ return L.join('\n');}
+function imgOpen(copy){const d=$('#imgDlg');$('#imgTxt').value=imgPrompt(imgLang);d.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===imgLang));d.hidden=false;if(copy)imgCopy(true);}
+function imgCopy(auto){const tx=$('#imgTxt').value,ok=()=>toast(auto?'Промпт скопирован. Приложите к нему скриншот сцены':'Промпт скопирован');
+ const fb=()=>{try{const ta=$('#imgTxt');ta.focus();ta.select();if(document.execCommand('copy')){ok();return;}}catch(_){}toast('Не удалось скопировать — выделите текст и нажмите Ctrl+C');};
+ try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(tx).then(ok,fb);else fb();}catch(_){fb();}}
+function imgShot(){const c0=S.clean;S.clean=true;buildItems();updateCam();renderer.render(scene,cam);let url='';try{const c2=document.createElement('canvas');c2.width=canvas.width;c2.height=canvas.height;const x=c2.getContext('2d');x.fillStyle=lightKey()==='evening'?'#2b2825':'#f3eee5';x.fillRect(0,0,c2.width,c2.height);x.drawImage(canvas,0,0);url=c2.toDataURL('image/png');}catch(_){}
+ S.clean=c0;buildItems();dirty=true;if(!url){toast('Не удалось сохранить кадр — сделайте скриншот экрана');return;}
+ const a=document.createElement('a');a.href=url;a.download='vannaya-aida-lab.png';document.body.appendChild(a);a.click();a.remove();toast('Кадр сохранён без подписей');}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el){if(e.target.id==='imgDlg')$('#imgDlg').hidden=true;return;}const a=el.dataset.act;
+ if(a==='img')imgOpen(true);else if(a==='imgCopy')imgCopy(false);else if(a==='imgShot')imgShot();else if(a==='imgClose')$('#imgDlg').hidden=true;
+ else if(a==='imgLang'){imgLang=el.dataset.lang;imgOpen(false);}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#imgDlg').hidden&&!demo)$('#imgDlg').hidden=true;});
+
 /* ================= демо-сценарий для презентации =================
    Кнопка «▶ Демо» или index.html?demo. Листать: → / пробел / PageDown (кликер),
    назад: ← / PageUp, выход: Esc. «Авто» — шаги сами, по таймеру.
@@ -1243,6 +1322,8 @@ const DEMO=[
   set:s=>{s.mood='dark';s.fin=clone(MOODS.dark.fin);s.tab.client='style';}},
  {t:'«Артистизм»',txt:'Терраццо, изумрудный зеллиж и чёрный металл. Клиент сравнивает варианты вживую, а не по картинкам из интернета.',dur:12000,cam:{az:.5,pol:1},desc:'настроение «Артистизм»',
   set:s=>{s.mood='art';s.fin=clone(MOODS.art.fin);}},
+ {t:'Образ для нейросети',txt:'Кнопка «Создать образ» собирает промпт по сцене: стиль, материалы, свет, сантехника. Его вставляют в ChatGPT или Nano Banana вместе с картинкой сцены и получают фотореалистичный образ будущей ванной.',dur:16000,img:true,
+  set:s=>{}},
  {t:'Смета в тенге',txt:'Работы, материалы и сантехника — в трёх ценовых уровнях. Любое изменение сразу видно в итоговой сумме.',dur:14000,cam:{az:.72,pol:1},
   set:s=>{s.tab.client='smeta';}},
  {t:'Вид от двери',txt:'Что человек увидит первым, когда откроет дверь. Здесь удобно решить, где нужен акцент.',dur:12000,
@@ -1260,7 +1341,7 @@ function demoStart(){if(demo)return;$('#welcome').hidden=true;demo={k:-1,saved:c
  baseTotal=null;lastDelta=null;preview=null;
  document.body.classList.add('demo');$('#sheet').hidden=true;demoGo(0);}
 function demoStop(){if(!demo)return;const d=demo;demo=null;d.tok++;clearTimeout(d.timer);clearTimeout(d.at);
- document.body.classList.remove('demo','demo-warn','demo-ok');$('#demoBar').hidden=true;$('#sheet').hidden=true;
+ document.body.classList.remove('demo','demo-warn','demo-ok');$('#demoBar').hidden=true;$('#sheet').hidden=true;$('#imgDlg').hidden=true;
  S=d.saved;Object.assign(orb,d.orb);baseTotal=null;lastDelta=null;preview=null;fit();update({});}
 function demoGo(k){if(!demo)return;k=Math.max(0,Math.min(DEMO.length-1,k));const prev=demo.k,st=DEMO[k],tok=++demo.tok;
  clearTimeout(demo.timer);clearTimeout(demo.at);demo.k=k;demo.drift=true;
@@ -1274,6 +1355,7 @@ function demoGo(k){if(!demo)return;k=Math.max(0,Math.min(DEMO.length-1,k));const
  moves.forEach(m=>{m.i.x=m.a[0];m.i.z=m.a[1];});
  update({desc:st.desc||''});
  if(st.sheet){$('#sheetBody').innerHTML=sheetHTML();$('#sheet').hidden=false;$('#sheet').scrollTop=0;}else $('#sheet').hidden=true;
+ if(st.img){imgLang='ru';imgOpen(false);}else $('#imgDlg').hidden=true;
  const camTo=st.cam||null,t0=performance.now(),DUR=1100;
  if(moves.length||camTo){const step=now=>{if(!demo||demo.tok!==tok)return;const p=Math.min(1,(now-t0)/DUR),e=ease(p);
    if(camTo){orb.az=keepOrb.az+(camTo.az-keepOrb.az)*e;orb.pol=keepOrb.pol+(camTo.pol-keepOrb.pol)*e;}
@@ -1292,7 +1374,7 @@ function demoBarRender(){const b=$('#demoBar');if(!demo){b.hidden=true;return;}c
  +'<button data-act="demoAuto" class="au'+(demo.auto?' on':'')+'">'+(demo.auto?'❚❚ Пауза':'▶ Авто')+'</button><button data-act="demoStop" aria-label="выйти из демо">✕</button></div>'
  +'<div class="pb"'+(demo.auto?'':' hidden')+'><i></i></div>';demoPlace();}
 function demoPlace(){const b=$('#demoBar');if(b.hidden)return;const r=stageEl.getBoundingClientRect();
- if(DEMO[demo.k].sheet){b.style.left='';b.style.right='16px';b.style.top='';b.style.bottom='16px';b.style.width='460px';return;}
+ if(DEMO[demo.k].sheet||DEMO[demo.k].img){b.style.left='';b.style.right='16px';b.style.top='';b.style.bottom='16px';b.style.width='460px';return;}
  if(window.innerWidth<=860){b.style.left='8px';b.style.right='8px';b.style.top='';b.style.bottom='8px';b.style.width='';return;}
  b.style.bottom='';b.style.top=(r.top+10)+'px';b.style.right=(window.innerWidth-r.right+10)+'px';b.style.left='';b.style.width=Math.max(320,Math.min(520,r.width-230))+'px';}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
